@@ -1,0 +1,41 @@
+name: Build iPhone IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: XcodeGen Kur ve Projeyi Oluştur
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Uygulamayı Derle
+        run: |
+          xcodebuild -project GoogleHub.xcodeproj \
+            -scheme GoogleHub \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: .IPA Paketi Oluştur
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/GoogleHub.app Payload/
+          zip -r GoogleHub.ipa Payload
+
+      - name: GoogleHub.ipa Dosyasını İndirilebilir Yap
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoogleHub-iPhone-IPA
+          path: GoogleHub.ipa
