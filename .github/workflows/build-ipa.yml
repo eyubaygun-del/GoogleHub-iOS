@@ -6,14 +6,21 @@ on:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - name: Depoyu İndir
         uses: actions/checkout@v4
 
+      - name: HTML Dosya Adını Hazırla
+        run: |
+          if [ ! -f "google_dashboard.html" ] && [ -f "GoogleHub_iPhone_App.html" ]; then
+            cp GoogleHub_iPhone_App.html google_dashboard.html
+          fi
+          ls -la
+
       - name: XcodeGen Kur ve Projeyi Oluştur
         run: |
-          brew install xcodegen
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
           xcodegen generate
 
       - name: Uygulamayı Derle
@@ -22,6 +29,7 @@ jobs:
             -scheme GoogleHub \
             -configuration Release \
             -sdk iphoneos \
+            -destination "generic/platform=iOS" \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
