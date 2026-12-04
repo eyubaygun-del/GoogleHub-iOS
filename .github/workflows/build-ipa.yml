@@ -1,4 +1,4 @@
-Aşağıdaki kod kutusunun sağ üst köşesindeki Kopyala (Copy) simgesine tıklayarak tüm kodu satır boşlukları bozulmadan alabilirsiniz:name: Build iPhone IPA
+name: Build iPhone IPA
 
 on:
   workflow_dispatch:
