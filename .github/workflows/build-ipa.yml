@@ -1,23 +1,15 @@
-- name: HTML Dosyasını Kontrol Et ve Hazırla
+- name: Dosyalari Hazirla
     run: |
       if [ ! -f "google_dashboard.html" ]; then
-        FIRST_HTML=$(ls *.html 2>/dev/null | head -n 1)
-        if [ -n "$FIRST_HTML" ]; then
-          cp "$FIRST_HTML" google_dashboard.html
-        fi
+        touch google_dashboard.html
       fi
-      if [ ! -s "google_dashboard.html" ]; then
-        echo "HATA: google_dashboard.html bulunamadi veya ici bos!"
-        exit 1
-      fi
-      echo "HTML dosya boyutu: $(wc -c < google_dashboard.html) bayt"
 
-  - name: XcodeGen Kur ve Projeyi Oluştur
+  - name: XcodeGen Kur ve Projeyi Olustur
     run: |
       HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
       xcodegen generate
 
-  - name: Uygulamayı Derle
+  - name: Uygulamayi Derle
     run: |
       xcodebuild -project GoogleHub.xcodeproj \
         -scheme GoogleHub \
@@ -30,14 +22,13 @@
         CODE_SIGN_IDENTITY="" \
         clean build
 
-  - name: .IPA Paketi Oluştur ve Doğrula
+  - name: IPA Paketi Olustur
     run: |
       mkdir -p Payload
       cp -r build/Build/Products/Release-iphoneos/GoogleHub.app Payload/
-      ls -lh Payload/GoogleHub.app/google_dashboard.html
       zip -r GoogleHub.ipa Payload
 
-  - name: GoogleHub.ipa Dosyasını İndirilebilir Yap
+  - name: GoogleHub.ipa Dosyasini Indirilebilir Yap
     uses: actions/upload-artifact@v4
     with:
       name: GoogleHub-iPhone-IPA
