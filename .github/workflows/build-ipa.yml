@@ -1,35 +1,51 @@
-- name: Dosyalari Hazirla
-    run: |
-      if [ ! -f "google_dashboard.html" ]; then
-        touch google_dashboard.html
-      fi
+Aşağıdaki kod kutusunun sağ üst köşesindeki Kopyala (Copy) simgesine tıklayarak tüm kodu satır boşlukları bozulmadan alabilirsiniz:name: Build iPhone IPA
 
-  - name: XcodeGen Kur ve Projeyi Olustur
-    run: |
-      HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
-      xcodegen generate
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
 
-  - name: Uygulamayi Derle
-    run: |
-      xcodebuild -project GoogleHub.xcodeproj \
-        -scheme GoogleHub \
-        -configuration Release \
-        -sdk iphoneos \
-        -destination "generic/platform=iOS" \
-        -derivedDataPath build \
-        CODE_SIGNING_ALLOWED=NO \
-        CODE_SIGNING_REQUIRED=NO \
-        CODE_SIGN_IDENTITY="" \
-        clean build
+jobs:
+  build-ipa:
+    runs-on: macos-15-intel
+    steps:
+      - name: Depoyu Indir
+        uses: actions/checkout@v4
 
-  - name: IPA Paketi Olustur
-    run: |
-      mkdir -p Payload
-      cp -r build/Build/Products/Release-iphoneos/GoogleHub.app Payload/
-      zip -r GoogleHub.ipa Payload
+      - name: Dosyalari Hazirla
+        run: |
+          if [ ! -f "google_dashboard.html" ]; then
+            touch google_dashboard.html
+          fi
 
-  - name: GoogleHub.ipa Dosyasini Indirilebilir Yap
-    uses: actions/upload-artifact@v4
-    with:
-      name: GoogleHub-iPhone-IPA
-      path: GoogleHub.ipa
+      - name: XcodeGen Kur ve Projeyi Olustur
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
+          xcodegen generate
+
+      - name: Uygulamayi Derle
+        run: |
+          xcodebuild -project GoogleHub.xcodeproj \
+            -scheme GoogleHub \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: IPA Paketi Olustur
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/GoogleHub.app Payload/
+          zip -r GoogleHub.ipa Payload
+
+      - name: GoogleHub.ipa Dosyasini Indirilebilir Yap
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoogleHub-iPhone-IPA
+          path: GoogleHub.ipa
